@@ -1,0 +1,15 @@
+SW(t) proof files for t = 12, cut into pieces under 50 MB for transfer.
+Each piece is a complete gzip file. Rebuild the deposit files in this folder:
+
+  cat pilot321.drat.part-*.gz | gunzip > pilot321.drat
+  cat pilot321.lrat.part-*.gz | gunzip > pilot321.lrat
+  sha256sum n321.cnf pilot321.drat pilot321.lrat
+
+Expected (also in Appendix B of the paper):
+  n321.cnf          617,426 B      5dcf07a605a8c25479dfdd5a6280836b87a556823ef786bea55d5b947d986843
+  pilot321.drat     412,377,484 B  cff249e898dd358c1ecd6eb56cfd60f93e1e80d680c4a087a4923ce8118e1e88
+  pilot321.lrat     1,400,452,639 B 7aaf8983c65eb679f1a9453c219f2119da96ca27f2faf438de03ea4762aced3d
+
+Upload the three rebuilt files (not the pieces) to the record.
+Hashes of the pieces themselves: PIECES-SHA256.txt.
+On Windows, use WSL or Git Bash for the same commands.

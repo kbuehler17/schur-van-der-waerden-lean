@@ -1,0 +1,36 @@
+\begin{tabular}{@{}lrl@{}}
+File & Bytes & SHA-256\\\hline
+\texttt{s3\_8.cnf} & 271 & \texttt{fd82c3fee9d9197e8ac812803e0681faf5af1658003572b7c4d5bae4e2500a8b}\\
+\texttt{s3\_8.drat} & 53 & \texttt{bb5ba377b3ea3ded3d2794007251985e4220c0a62b31da366d2c30ea660dbd25}\\
+\texttt{s3\_8.lrat} & 295 & \texttt{c9d3f718ac3f542d4c63ec2ef3ba5ac7375ad69f7dec3fb23279aad41a052f62}\\
+\texttt{s4\_17.cnf} & 1\,335 & \texttt{62bc1d129f7c30fd8f5a3e9a4ae9ae59cac245b478e0963197aafa8f37e0261f}\\
+\texttt{s4\_17.drat} & 134 & \texttt{b257b88be45dfea27279d6f1971b6bfa624cfcb023b7eb35b05b0899e6b55f16}\\
+\texttt{s4\_17.lrat} & 1\,269 & \texttt{3b86446ccae3feee1fdc387301f45ab855ea18b2ea92172e533ed794c1edb801}\\
+\texttt{s5\_25.cnf} & 2\,967 & \texttt{8b4ce169743cf610299f9c6b414548c6bde7a8e3a220aeed56748dc303023f9c}\\
+\texttt{s5\_25.drat} & 657 & \texttt{81cb2ac4d7d71258b018d682088acb68a920bcefacb5ece85c5346ae861884cb}\\
+\texttt{s5\_25.lrat} & 5\,582 & \texttt{0db40242fb0f7ae8926ab24c4f3185baaceb0bfb0c94321b90ef654ff06ac491}\\
+\texttt{s6\_38.cnf} & 7\,068 & \texttt{23c3ad65d426b34211bb553c301aac457e506ba2cc831bbc7fa35467a0d78e24}\\
+\texttt{s6\_38.drat} & 2\,941 & \texttt{787fb40430e93bd93b6a71c0a113e517fd27fd6648925f08e180f3b00768cf74}\\
+\texttt{s6\_38.lrat} & 24\,101 & \texttt{4b301b66df04d66b3f9ed2bd27a75fdb2eaf25721de56d172b1b9af2f83254cf}\\
+\texttt{s7\_57.cnf} & 16\,222 & \texttt{0bc889994b82b555ce801edf38d0f8ba02eabc4dbbbe1dc5902ae3a8cd370e64}\\
+\texttt{s7\_57.drat} & 16\,692 & \texttt{534153bc33a14245e49db27f57923fcd627e20f9bebb3d0616f29b1dd998bd49}\\
+\texttt{s7\_57.lrat} & 115\,445 & \texttt{c6788a43afe928cd8e307ecf2891fd379271568fde8316d9c1052176b3e6a4f8}\\
+\texttt{s8\_93.cnf} & 43\,972 & \texttt{ac428d657a532d3931be31f6d4904b404376a30771ebda0b4c18941a8ae2f14e}\\
+\texttt{s8\_93.drat} & 58\,677 & \texttt{0995de24266fd4dbe5c1da159a88a158123809c2b2dd2d4a937f3f649f41c983}\\
+\texttt{s8\_93.lrat} & 334\,245 & \texttt{e6185ba6c5fcd4fc37a2078b186df05808d64eb0698f66c78157fd74b0fe764d}\\
+\texttt{s9\_107.cnf} & 58\,568 & \texttt{1b71bb82be833eef73e20becb253eb1dcaab096819a3c8940e2a8e79dc5b1a6c}\\
+\texttt{s9\_107.drat} & 377\,584 & \texttt{22ca99f00eeec1e07acd6e97e558266213d5b8bf85e546a25651951a3eb239c0}\\
+\texttt{s9\_107.lrat} & 1\,886\,765 & \texttt{3a8ea2d7c9b36991ecbcd7c6ab28e5a425806e239d1f0cfa14a7f9c69f08478d}\\
+\texttt{s10\_123.cnf} & 78\,948 & \texttt{76a96ff8a2c651b36826f7141bf403f2d76de7c94ce24ba6ffb68a5a625cf713}\\
+\texttt{s10\_123.drat} & 2\,418\,474 & \texttt{0f2cc837c15536f90ecdc4998a937c3694b06d251cea8edf195d8de7fdbd7aa5}\\
+\texttt{s10\_123.lrat} & 11\,747\,879 & \texttt{ce3271912ab9fc74950951d3da38f775e03c7539b2902bef14be3778f3f26328}\\
+\texttt{s11\_174.cnf} & 168\,120 & \texttt{fdb42d41c8684a6a37144c0a28d8662e5b6d8d91c0f9c177fe87eff4b55a980d}\\
+\texttt{s11\_174.drat} & 26\,978\,614 & \texttt{c4f1004dd215b87a3e2d9bf5c3f85f6532010ceb801c4c7877ab5a772dd90f5c}\\
+\texttt{s11\_174.lrat} & 120\,223\,336 & \texttt{179c1b06926b8f17b52883a02bda39805197676b9d91c8687042b2f40727db9a}\\
+\texttt{n321.cnf} & 617\,426 & \texttt{5dcf07a605a8c25479dfdd5a6280836b87a556823ef786bea55d5b947d986843}\\
+\texttt{pilot321.drat} & 412\,377\,484 & \texttt{cff249e898dd358c1ecd6eb56cfd60f93e1e80d680c4a087a4923ce8118e1e88}\\
+\texttt{pilot321.lrat} & 1\,400\,452\,639 & \texttt{7aaf8983c65eb679f1a9453c219f2119da96ca27f2faf438de03ea4762aced3d}\\
+\texttt{n322.cnf}$^\dagger$ & 621\,476 & \texttt{4aa7de8a32b01567a55a076e0f160f0e4499836308f113a3be6969f2a8fa57ff}\\
+\texttt{r322.drat}$^\dagger$ & 442\,274\,575 & \texttt{d75c4c05f7071b86a70df7da9d5697e8920ab382b8093fb387f7aecff6f0f323}\\
+\texttt{n349\_13.cnf}$^\dagger$ & 732\,112 & \texttt{a40a5aa683bbca0a95fe4a4f4ddbddf411cc6fa116e4846479364158d0e70e42}\\
+\end{tabular}

@@ -1,0 +1,1 @@
+The manuscript in `paper/` and the matching copy in `supporting/paper/` are licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The project code in this repository is licensed under [Apache License 2.0](LICENSE).

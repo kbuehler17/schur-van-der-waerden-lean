@@ -1,0 +1,39 @@
+Proof files (sizes in bytes, SHA-256). They are not in this archive but are separate files of
+the same Zenodo record; r322.drat is kept by the author and not deposited. The CNFs can also
+be regenerated with scripts/gen.py and compared against these hashes.
+Solver: CaDiCaL 3.1.0 (commit e4d9bd9), default options, DRAT output (binary).
+Checkers: drat-trim and lrat-check (commit 2e3b2dc); cake_lpr (commit 033aad5).
+
+s3_8.cnf                    271  fd82c3fee9d9197e8ac812803e0681faf5af1658003572b7c4d5bae4e2500a8b
+s3_8.drat                    53  bb5ba377b3ea3ded3d2794007251985e4220c0a62b31da366d2c30ea660dbd25
+s3_8.lrat                   295  c9d3f718ac3f542d4c63ec2ef3ba5ac7375ad69f7dec3fb23279aad41a052f62
+s4_17.cnf                  1335  62bc1d129f7c30fd8f5a3e9a4ae9ae59cac245b478e0963197aafa8f37e0261f
+s4_17.drat                  134  b257b88be45dfea27279d6f1971b6bfa624cfcb023b7eb35b05b0899e6b55f16
+s4_17.lrat                 1269  3b86446ccae3feee1fdc387301f45ab855ea18b2ea92172e533ed794c1edb801
+s5_25.cnf                  2967  8b4ce169743cf610299f9c6b414548c6bde7a8e3a220aeed56748dc303023f9c
+s5_25.drat                  657  81cb2ac4d7d71258b018d682088acb68a920bcefacb5ece85c5346ae861884cb
+s5_25.lrat                 5582  0db40242fb0f7ae8926ab24c4f3185baaceb0bfb0c94321b90ef654ff06ac491
+s6_38.cnf                  7068  23c3ad65d426b34211bb553c301aac457e506ba2cc831bbc7fa35467a0d78e24
+s6_38.drat                 2941  787fb40430e93bd93b6a71c0a113e517fd27fd6648925f08e180f3b00768cf74
+s6_38.lrat                24101  4b301b66df04d66b3f9ed2bd27a75fdb2eaf25721de56d172b1b9af2f83254cf
+s7_57.cnf                 16222  0bc889994b82b555ce801edf38d0f8ba02eabc4dbbbe1dc5902ae3a8cd370e64
+s7_57.drat                16692  534153bc33a14245e49db27f57923fcd627e20f9bebb3d0616f29b1dd998bd49
+s7_57.lrat               115445  c6788a43afe928cd8e307ecf2891fd379271568fde8316d9c1052176b3e6a4f8
+s8_93.cnf                 43972  ac428d657a532d3931be31f6d4904b404376a30771ebda0b4c18941a8ae2f14e
+s8_93.drat                58677  0995de24266fd4dbe5c1da159a88a158123809c2b2dd2d4a937f3f649f41c983
+s8_93.lrat               334245  e6185ba6c5fcd4fc37a2078b186df05808d64eb0698f66c78157fd74b0fe764d
+s9_107.cnf                58568  1b71bb82be833eef73e20becb253eb1dcaab096819a3c8940e2a8e79dc5b1a6c
+s9_107.drat              377584  22ca99f00eeec1e07acd6e97e558266213d5b8bf85e546a25651951a3eb239c0
+s9_107.lrat             1886765  3a8ea2d7c9b36991ecbcd7c6ab28e5a425806e239d1f0cfa14a7f9c69f08478d
+s10_123.cnf               78948  76a96ff8a2c651b36826f7141bf403f2d76de7c94ce24ba6ffb68a5a625cf713
+s10_123.drat            2418474  0f2cc837c15536f90ecdc4998a937c3694b06d251cea8edf195d8de7fdbd7aa5
+s10_123.lrat           11747879  ce3271912ab9fc74950951d3da38f775e03c7539b2902bef14be3778f3f26328
+s11_174.cnf              168120  fdb42d41c8684a6a37144c0a28d8662e5b6d8d91c0f9c177fe87eff4b55a980d
+s11_174.drat           26978614  c4f1004dd215b87a3e2d9bf5c3f85f6532010ceb801c4c7877ab5a772dd90f5c
+s11_174.lrat          120223336  179c1b06926b8f17b52883a02bda39805197676b9d91c8687042b2f40727db9a
+n321.cnf                 617426  5dcf07a605a8c25479dfdd5a6280836b87a556823ef786bea55d5b947d986843
+pilot321.drat         412377484  cff249e898dd358c1ecd6eb56cfd60f93e1e80d680c4a087a4923ce8118e1e88
+pilot321.lrat        1400452639  7aaf8983c65eb679f1a9453c219f2119da96ca27f2faf438de03ea4762aced3d
+n322.cnf                 621476  4aa7de8a32b01567a55a076e0f160f0e4499836308f113a3be6969f2a8fa57ff
+r322.drat             442274575  d75c4c05f7071b86a70df7da9d5697e8920ab382b8093fb387f7aecff6f0f323
+n349_13.cnf              732112  a40a5aa683bbca0a95fe4a4f4ddbddf411cc6fa116e4846479364158d0e70e42
