@@ -1,0 +1,371 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,enumitem,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Schur-van der Waerden numbers: certified values through length 12},pdfauthor={Kevin Buehler}}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+\newcommand{\SW}{\mathrm{SW}}
+\newcommand{\swdoi}{10.5281/zenodo.25464329}
+
+\title{Schur-van der Waerden numbers:\\ certified values through length 12}
+\author{Kevin Buehler, supported by AI}
+\date{20 December 2026 (version 11)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We determine the Schur-van der Waerden numbers $\SW(t)$ for $3\le t\le 12$: they are 8, 17, 25, 38, 57, 93, 107, 123, 174 and 321. Here $\SW(t)$ is the least $N$ such that every red-blue colouring of $\{1,\dots,N\}$ contains a red solution of $x+y=z$, with $x=y$ allowed, or a blue $t$-term arithmetic progression; $t$ is a progression length, not a number of colours, and $\SW$ is not the classical Schur number $S(r)$. Each value combines an explicit colouring with a SAT refutation whose proof was accepted by the formally verified checker \texttt{cake\_lpr}. A colouring periodic modulo 29 gives $\SW(t)\ge 29(t-1)+2$ for $t\ge12$, which is tight at $t=12$ and gives $\SW(13)\ge350$; the GitHub user jswiergo reports that three related SAT solvers found the instance for $N=350$, $t=13$ unsatisfiable, with no checked refutation, so $\SW(13)=350$ is not certified. Colourings periodic modulo a prime give $\SW(t)\ge(t^2+3)/2$, and middle-third colourings, introduced by jswiergo for prime moduli and extended here to every odd modulus, give $\SW(t)\ge(3t^2-8t+9)/2$ for every $t\ge3$. The case $t=3$ was known.
+\end{abstract}
+
+\noindent\textbf{MSC2020:} 05D10 (primary); 11B25 (secondary).\\
+\textbf{Keywords:} Schur's theorem, van der Waerden numbers, arithmetic progressions, sum-free sets, off-diagonal Ramsey numbers, SAT solving, verified proof checking.
+
+\section{Definition and elementary bounds}
+\paragraph{Notation and convention.} We write $\SW(t)$ throughout. The letter $S$ is avoided because $S(r)$ usually denotes the classical Schur number, which counts colours: $S(r)$ is the least $N$ such that every $r$-colouring of $\{1,\dots,N\}$ contains a monochromatic solution of $x+y=z$, so $S(2)=5$ and $S(3)=14$ (some authors, e.g.~\cite{heule}, use the largest $N$ without one instead, which is one less). Our $\SW(t)$ always uses two colours, and its parameter $t$ is the length of the forbidden blue progression. For example $\SW(3)=8$, whereas $S(3)=14$. Nor is $\SW$ the weak Schur function.
+
+Write $[N]=\{1,\dots,N\}$. A \emph{red Schur triple} is a solution of $x+y=z$ in red integers; the entries $x$ and $y$ need not be distinct. A $t$-term arithmetic progression has the form $a, a+d,\dots,a+(t-1)d$ with integer $d\ge1$. Call a colouring \emph{admissible} if it avoids both a red Schur triple and a blue $t$-term progression. For $t\ge2$, the Schur-van der Waerden number $\SW(t)$ is the least $N$ with no admissible colouring of $[N]$.
+
+\begin{proposition}
+$\SW(2)=4$. For all $t\ge2$,
+\[ t+1\le \SW(t)\le 2w(t;2), \]
+where $w(t;2)$ is the two-colour van der Waerden number. Moreover, $\SW(t)$ is nondecreasing in $t$.
+\end{proposition}
+
+\begin{proof}
+On $[3]$ take blue set $\{1\}$ and red set $\{2,3\}$. On $[4]$, two blue points already form a 2-term progression. If there are at least three red points, it suffices to check the four 3-subsets: $\{1,2,3\}$ and $\{1,2,4\}$ contain $1+1=2$, $\{1,3,4\}$ contains $1+3=4$, and $\{2,3,4\}$ contains $2+2=4$. This proves $\SW(2)=4$.
+
+For the lower bound in general, colour $t$ red and $1,\dots,t-1$ blue. For the upper bound, restrict a colouring of $[2w(t;2)]$ to $[w(t;2)]$ and apply van der Waerden's theorem~\cite{vdw,LR}. A blue progression gives the conclusion. If a progression is red and there is no red Schur triple, each of its terms $u$ has blue double $2u$. Those doubles form a blue $t$-term progression in $[2w(t;2)]$. Finally, avoiding blue $t$-term progressions implies avoiding blue $(t+1)$-term progressions, so $\SW(t+1)\ge \SW(t)$.
+\end{proof}
+
+\section{SAT encoding and exact values}
+Introduce Boolean variables $X_1,\dots,X_N$, with $X_i=1$ meaning that $i$ is red. The CNF $F_{N,t}$ consists of the clauses
+\begin{align*}
+&\neg X_x\vee\neg X_y\vee\neg X_{x+y} && (1\le x\le y,\ x+y\le N),\\
+&X_a\vee X_{a+d}\vee\cdots\vee X_{a+(t-1)d} && (d\ge1,\ 1\le a\le N-(t-1)d).
+\end{align*}
+For $x=y$ the repeated literal is written once. The first family excludes precisely the red Schur triples; the second says that each $t$-term progression contains a red point. Thus a model of $F_{N,t}$ is exactly an admissible colouring of $[N]$. Admissibility is inherited by restriction to an initial interval, so an explicit model at $N-1$ and a refutation at $N$ establish $\SW(t)=N$.
+
+The number of clauses of the first type is $\sum_{x=1}^{\lfloor N/2\rfloor}(N-2x+1)=\lfloor N^2/4\rfloor$. For the second type it is $DN-(t-1)D(D+1)/2$, where $D=\lfloor (N-1)/(t-1)\rfloor$. For instance $F_{321,12}$ has 321 variables and $30\,284$ clauses, $25\,760$ of the first type and $4\,524$ of the second. Two independently written encoders produced the same clause sets, without duplicates, for $(N,t)=(320,12),(321,12),(322,12),(93,5),(174,11)$.
+
+\begin{theorem}\label{thm:exact}
+The exact values for $3\le t\le 12$ are as follows.
+\begin{center}
+\begin{tabular}{c|cccccccccc}
+$t$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12\\\hline
+$\SW(t)$ & 8 & 17 & 25 & 38 & 57 & 93 & 107 & 123 & 174 & 321
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+For each claimed value $N$, the model at $N-1$ was checked by testing both kinds of forbidden configuration directly. A separate exhaustive search agreed for $3\le t\le 8$. For $t=12$, the witness on $[320]$ has 85 red and 235 blue points; its red set is printed in Appendix~\ref{app:wit}. It was checked directly and against all $30\,095$ clauses of $F_{320,12}$.
+
+For the upper bounds, CaDiCaL~\cite{cadical} produced a DRAT refutation of each $F_{N,t}$. Each DRAT proof was checked with \texttt{drat-trim}~\cite{dratt}, which also produced an LRAT proof, and each LRAT proof was accepted by \texttt{lrat-check} and by the formally verified CakeML checker \texttt{cake\_lpr}~\cite{lrat,cakelpr}. Hence each threshold has a checked model below it and a checked refutation at it. Appendix~\ref{app:cert} lists the files, hashes and checker runs.
+\end{proof}
+
+The case $t=3$ appears as Exercise~4.5.4 in Jungi\'c's lecture notes~\cite{jungic}; we include it for completeness.
+
+\paragraph{Scope of verification.} For $N=321$, $t=12$ the DRAT proof is 412\,MB and the LRAT proof 1.40\,GB. \texttt{drat-trim} retained $24\,007$ of the $30\,284$ input clauses and $4\,870\,047$ of $6\,802\,134$ lemmas; no lemma needed RAT beyond reverse unit propagation. Table~\ref{tab:runs} lists the times. Checking with \texttt{cake\_lpr} removes the solver and the DRAT-to-LRAT conversion from the trusted base. It does not verify that the CNF represents the colouring problem; that equivalence is the argument above, supported by the encoder comparison. There is no Lean formalization of these results. For a precedent of checked SAT proofs in a related problem, see Heule's \emph{Schur Number Five}~\cite{heule}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{llrrr}
+\toprule
+Step & Tool (revision) & Wall (s) & CPU (s) & Peak (MB)\\
+\midrule
+Solve $N=321$; DRAT & CaDiCaL 3.1.0 (e4d9bd9) & 408.7 & 407.3 & 66\\
+Check DRAT; emit LRAT & \texttt{drat-trim} (2e3b2dc) & 509.8$^{a}$ & n/m & 1\,799\\
+Check LRAT & \texttt{lrat-check} (2e3b2dc) & 20.2 & n/m & n/m\\
+Check LRAT & \texttt{cake\_lpr} (033aad5) & 68.3 & 66.9 & 4\,102\\
+Auxiliary run $N=322$ & CaDiCaL + \texttt{drat-trim} & 1\,426.6 & 1\,423.6 & 847\\
+\bottomrule
+\end{tabular}
+\caption{Solve and checking times for $t=12$; n/m means not measured. Peak memory was measured by an external process monitor; times are as reported by each tool. $^{a}$\texttt{drat-trim}'s own verification time; the whole process took 530.1\,s. The auxiliary run returned UNSAT with a verified DRAT proof and is not needed for the equality.}
+\label{tab:runs}
+\end{table}
+
+\section{A periodic lower bound}
+A SAT witness on $[330]$ for $t=13$, with 85 red and 245 blue points, first gave $\SW(13)\ge 331$. Its red set (Appendix~\ref{app:wit}) is almost periodic: it consists of the points in $[330]$ whose residues modulo 29 lie in
+\[ A=\{2,5,6,14,15,23,24,27\}, \]
+except the six points $2,6,23,24,35,52$, which are blue. (The periodic set has 91 points in $[330]$.) Using all the red residues yields a longer admissible colouring.
+
+\begin{theorem}\label{thm:periodic}
+For every $t\ge12$, $\SW(t)\ge 29(t-1)+2$.
+\end{theorem}
+
+\begin{proof}
+First, $A$ is sum-free modulo 29. The set of pairwise sums, including repeated summands, is
+\[ A+A=\{0,1,3,4,7,8,9,10,11,12,13,16,17,18,19,20,21,22,25,26,28\}\pmod{29}, \]
+which is disjoint from $A$.
+
+For $d\not\equiv0\pmod{29}$, addition of $d$ visits all residues in one cycle. Let $L(d)$ be the largest number of consecutive residues outside $A$ in that cyclic order. To compute it, sort the eight residues of $d^{-1}A$ modulo 29, take the differences of adjacent entries including the cyclic gap from the last to the first, and subtract one from the largest. Since $L(29-d)=L(d)$, the following table suffices:
+\begin{center}
+\begin{tabular}{c|cccccccccccccc}
+$d$ & 1&2&3&4&5&6&7&8&9&10&11&12&13&14\\\hline
+$L(d)$ & 7&4&10&11&4&5&10&10&10&11&7&7&7&5
+\end{tabular}
+\end{center}
+So $L(d)\le 11$ for every $d\not\equiv0\pmod{29}$.
+
+Now put $B=6A=\{1,3,7,12,17,22,26,28\}\pmod{29}$, and colour a positive integer red when its residue modulo 29 lies in $B$, blue otherwise. Since $6$ is a unit modulo 29, $B$ is sum-free: $x+y\equiv z$ in $B$ would give $6^{-1}x+6^{-1}y\equiv 6^{-1}z$ in $A$. Hence there is no red Schur triple. Let $N=29(t-1)+1$ and consider a $t$-term progression $a,a+d,\dots,a+(t-1)d$ in $[N]$.
+
+If $d\not\equiv0\pmod{29}$, the term $a+id$ is blue exactly when $6^{-1}a+i\,6^{-1}d\notin A$. So the residues $6^{-1}(a+id)$, $0\le i\le t-1$, are $t\ge12$ consecutive residues in the cyclic order of step $6^{-1}d\not\equiv0$, and they cannot all lie outside $A$ because $L(6^{-1}d)\le11$. The progression has a red term.
+
+If $29\mid d$, then $d\ge29$, so $a+(t-1)d\le N$ forces $a=1$ and $d=29$. Every term is then $\equiv1\pmod{29}$, and $1\in B$, so every term is red.
+
+The colouring of $[29(t-1)+1]$ is therefore admissible, and $\SW(t)\ge 29(t-1)+2$.
+\end{proof}
+
+\begin{remark}\label{rem:limit}
+No colouring that is periodic modulo $m$ can be admissible on $[m(t-1)+2]$: the progressions $1,1+m,\dots,1+m(t-1)$ and $2,2+m,\dots,2+m(t-1)$ both lie in this interval, so $1$ and $2$ would both have to be red, and $1+1=2$ is a red Schur triple. So for periodic colourings the bound $m(t-1)+2$ is the most a modulus $m$ can give, and Theorem~\ref{thm:periodic} cannot be improved by another sum-free set modulo 29. The set $A$ itself does not contain 1 and gives only $29(t-1)+1$; scaling by the unit 6 moves 1 into the red set and gains one point.
+\end{remark}
+
+For $t=14$ the same residue set $B$ was published by jswiergo~\cite{jswc}, who reports $[378]$ as the longest interval it colours admissibly and found no longer purely periodic colouring with period at most 60. In our convention that is $\SW(14)\ge379$, the case $t=14$ of Theorem~\ref{thm:periodic}; the boundary-point argument above proves it for every $t\ge12$.
+
+\begin{theorem}\label{thm:350}
+$\SW(13)\ge 350$.
+\end{theorem}
+
+\begin{proof}
+This is the case $t=13$ of Theorem~\ref{thm:periodic}. Independently, the colouring of $[349]$ whose red set $R_{349}$ is listed in Appendix~\ref{app:wit} contains no red Schur triple and no blue 13-term progression; this is checked directly by the function in Appendix~\ref{app:wit}, and the colouring satisfies all $35\,351$ clauses of $F_{349,13}$. A second admissible colouring of $[349]$, with 88 red points, was found independently by jswiergo~\cite{jswa}; we checked it with the same function.
+\end{proof}
+
+The witness was found by CaDiCaL 3.1.0 in 61\,s. It too is near-periodic: $R_{349}$ is the set of points of $[349]$ with residue in $6A$ modulo 29, minus the eleven points $1$, $3$, $22$, $26$, $36$, $312$, $322$, $326$, $345$, $347$, $349$. The $t=12$ witness $R_{320}$ has the same form: the points of $[320]$ with residue in $6A$, minus $22,26,287,312$. So all three SAT witnesses lie inside the same periodic family. At $t=12$ and $t=13$ their lengths, 320 and 349, are exactly $29(t-1)+1$, the length reached by the periodic colouring with red residues $6A$ in Theorem~\ref{thm:periodic}. At $t=12$ this is optimal by Theorem~\ref{thm:exact}: $\SW(12)=321=29\cdot11+2$.
+
+\section{Other moduli}
+The argument of Theorem~\ref{thm:periodic} works for any modulus $m$ and set $A\subseteq\mathbb{Z}_m$ such that $A$ is sum-free modulo $m$ (with $x=y$ allowed) and every cyclic $t$-term progression with step $d\not\equiv0\pmod m$ meets $A$. Colouring $n$ red when $n\bmod m\in A$ is then admissible on $[m(t-1)]$, so $\SW(t)\ge m(t-1)+1$. If $A$ contains a unit $u$ of $\mathbb{Z}_m$ (by Proposition~\ref{prop:unit} below it always does when $m\ge2$), then $u^{-1}A$ satisfies both conditions and contains 1, and the last paragraph of the proof of Theorem~\ref{thm:periodic} gives $\SW(t)\ge m(t-1)+2$.
+
+\subsection{Quadratic lower bounds}\label{sec:quad}
+\begin{observation}[jswiergo~\cite{jswb}]\label{obs:jsw}
+Let $p$ be prime and $A\subseteq\mathbb{Z}_p$ nonempty and sum-free ($a+b\notin A$ for $a,b\in A$, $a=b$ allowed). Let $g(A)$ be the largest number of consecutive terms of a progression modulo $p$ with step $d\not\equiv0$ that avoid $A$. Then $\SW(t)\ge p(t-1)+2$ for every $t\ge g(A)+1$. With $A=\{r: p/3<r<2p/3\}$ and the largest prime $p\le(3t-5)/2$ this gives $\SW(t)\ge(3/2-o(1))t^2$ for $t\ge5$.
+\end{observation}
+
+\begin{proof}
+Colour $n\in[p(t-1)]$ red iff $n\bmod p\in A$. A red Schur triple would give one in $A$. A $t$-term progression with $p\mid d$ has length at least $(t-1)p+1$ and does not fit; any other step meets $A$ within $g(A)+1\le t$ terms. So $\SW(t)\ge p(t-1)+1$. Every nonzero element of $A$ is a unit, and $0\notin A$ since $0+0=0$; so the remark before this subsection gives $\SW(t)\ge p(t-1)+2$. For the middle third, $A+A\subseteq(2p/3,4p/3)$ misses $A$ modulo $p$. For $t\ge5$ we have $p\ge5$, so $A$ is nonempty and $|A|\ge(p-2)/3$. Any $k\le p$ consecutive terms of a progression with $p\nmid d$ have distinct residues, so $g(A)\le p-|A|\le(2p+2)/3\le t-1$ when $p\le(3t-5)/2$. The prime number theorem gives a prime $p=(3/2-o(1))t$ there. (For $t=4$ the largest such prime is 3, and the middle third modulo 3 is empty.)
+\end{proof}
+
+jswiergo stated the bound as $p(t-1)+1$; the extra point comes from the boundary argument of Theorem~\ref{thm:periodic}. We checked the proof by reading. The same comment~\cite{jswb} lists sets $A$ modulo primes from 41 to 89, ``found by computer'', that give lower bounds for $15\le t\le 28$, and reports $g(A)=46$ for a set modulo $229$ found by random search, which would give $\SW(47)\ge229\cdot46+2=10\,536$; that set was not posted. A set found during the independent check of this paper,\begin{align*}A_{229}=\{&1,11,50,59,72,74,79,81,84,102,104,125,127,\\&145,147,157,167,170,172,179,191,194,203,212,218,225\},\end{align*} is sum-free modulo 229 with $g(A_{229})=45$ (we checked both directly), so Observation~\ref{obs:jsw} gives $\SW(46)\ge10\,307$ and $\SW(47)\ge10\,536$. We rechecked his middle-third example at $t=20$ ($p=23$) and his table sets for $t=20$ ($p=53$), $t=21$ ($p=59$) and $t=28$ ($p=89$) directly. Since $\SW(t)\ge m(t-1)+2$ for every $t\ge t_{\min}(m)$, the moduli of Section~\ref{sec:best} give at least as much as these sets for every $t\le25$; for example $t_{\min}(73)=20$ gives $\SW(22)\ge73\cdot21+2=1535$, against 1409 from $p=67$, and $\SW(21)\ge1462$ against 1182 from $p=59$. His sets do better at $t=26,27,28$: $\SW(26)\ge2077$, $\SW(27)\ge2160$ and $\SW(28)\ge2405$, against $1927$, $2004$ and $2081$ from the modulus 77. A single red class, as in Observation~\ref{obs:prime} below, gives only $(1-o(1))t^2$.
+
+\begin{observation}\label{obs:prime}
+Let $p$ be a prime with $p\le t$. Then $\SW(t)\ge p(t-1)+2$. Consequently $\SW(t)\ge (t^2+3)/2$ for every $t\ge2$, and $\SW(t)/t\to\infty$.
+\end{observation}
+
+\begin{proof}
+Colour $n$ red when $n\equiv1\pmod p$ and blue otherwise, and let $N=p(t-1)+1$. If $x$ and $y$ are red then $x+y\equiv2\not\equiv1\pmod p$, so there is no red Schur triple. Take a $t$-term progression $a,a+d,\dots,a+(t-1)d$ in $[N]$. If $p\nmid d$, the residues $a+id$ for $0\le i\le p-1$ are distinct modulo $p$, so they cover all residues, and since $p\le t$ one of these terms is $\equiv1\pmod p$ and is red. If $p\mid d$, then $d\ge p$ and $a+(t-1)d\le N$ force $a=1$ and $d=p$; every term is $\equiv1\pmod p$ and red. So the colouring of $[N]$ is admissible and $\SW(t)\ge p(t-1)+2$.
+
+For the second statement let $t\ge2$ and $n=\lfloor t/2\rfloor\ge1$. By Bertrand's postulate there is a prime $p$ with $n<p\le 2n\le t$, so $p\ge n+1\ge (t+1)/2$, and $\SW(t)\ge (t+1)(t-1)/2+2=(t^2+3)/2$. By the prime number theorem the largest prime $p\le t$ satisfies $p=(1-o(1))t$, so in fact $\SW(t)\ge(1-o(1))t^2$.
+\end{proof}
+
+The method is the standard residue-class idea: a progression whose step is prime to $p$ meets every residue class modulo $p$ within $p$ consecutive terms, and a prime $p$ close to $t$ is supplied by Bertrand's postulate or the prime number theorem. Quadratic lower bounds of this kind are known for the off-diagonal van der Waerden numbers $w(3,k)$, the subject of Erd\H{o}s problem \#721~\cite{erdos721}. Brown, Landman and Robertson~\cite{BLR} proved $w(3,k)\ge k^{2-1/\log\log k}$ with the local lemma, and Hunter~\cite{hunter} obtained $w(3,k)\ge(1-o(1))k^2$ with the same residue-class idea: the colourings there are periodic modulo $p^2-p$ for a prime $p\le k$, and every $p$-term progression with step prime to $p$ meets each residue class modulo $p$. Observation~\ref{obs:prime} is the much simpler analogue for $\SW$, where the red class only has to be sum-free.
+
+With $p=t$ prime this gives $\SW(2)\ge4$ and $\SW(3)\ge8$, both sharp, and for example $\SW(13)\ge158$; for $t\le 14$ it is much weaker than Theorems~\ref{thm:exact} and~\ref{thm:periodic}. The colourings in Observation~\ref{obs:prime} and Theorem~\ref{thm:periodic} were also checked directly with the function in Appendix~\ref{app:wit} for $t=12,13,14$ (modulus 29) and for $3\le t\le14$, $t=20$ and $t=31$ (largest prime $p\le t$): each is admissible on $[m(t-1)+1]$ and, by Remark~\ref{rem:limit}, not on $[m(t-1)+2]$.
+
+\subsection{Is 29 the best modulus?}\label{sec:best}
+Let $t_{\min}(m)$ be the least $t$ for which some $A\subseteq\mathbb{Z}_m$ satisfies the two conditions above, and $t_{\min}(m)=\infty$ if there is none. The conditions only get weaker as $t$ grows, so $\SW(t)\ge m(t-1)+1$ for every $t\ge t_{\min}(m)$, and in fact $\SW(t)\ge m(t-1)+2$, since for $m\ge2$ a suitable set always contains a unit (Proposition~\ref{prop:unit}). Call $A$ \emph{suitable} if it satisfies the two conditions for some $t$.
+
+\begin{proposition}\label{prop:even}
+$t_{\min}(2)=2$, with $A=\{1\}$, and $t_{\min}(m)=\infty$ for every even $m\ge4$.
+\end{proposition}
+
+\begin{proof}
+For $m=2$ and $A=\{1\}$, $1+1=0\notin A$, and every progression with odd step alternates between the two residues. Now let $m\ge4$ be even, $h=m/2$, and suppose $A$ satisfies both conditions for some $t\ge2$. The progressions with step $h$ take the two values $a$ and $a+h$, so $A$ meets $\{a,a+h\}$ for every $a$. Since $0+0=0$, $0\notin A$; taking $a=0$ gives $h\in A$. If $a\in A$ then $a+h\notin A$, since $a+h$ is a sum of two elements of $A$. So $A$ contains exactly one element of each pair $\{a,a+h\}$, and $|A|=h$. Sum-freeness gives $A+A\subseteq\mathbb{Z}_m\setminus A$, a set of size $h$, while $A+a\subseteq A+A$ has size $h$ for each $a\in A$. Hence $A+a=A+A$ for all $a\in A$, so $A+(a-a')=A$ for $a,a'\in A$. The stabiliser $H$ of $A$ therefore contains $A-a$ for each $a\in A$, so $A\subseteq a+H$; as $A$ is a union of cosets of $H$, $A=a+H$ and $|H|=h$. The only subgroup of index 2 in $\mathbb{Z}_m$ is $2\mathbb{Z}_m$, and $0\notin A$, so $A$ is the set of odd residues. The progression $0,2,4,\dots$ with step $2\not\equiv0$ then avoids $A$ for every $t$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:unit}
+For $m\ge2$, every suitable $A\subseteq\mathbb{Z}_m$ contains a unit of $\mathbb{Z}_m$. Hence $t_{\min}(m)$ does not change if one also asks $1\in A$.
+\end{proposition}
+
+\begin{proof}
+For $m=2$, $0\notin A$ since $0+0=0$, and $A$ is nonempty since it meets the progression $0,1$; so $A=\{1\}$, a unit. For even $m\ge4$ there is no suitable $A$, by Proposition~\ref{prop:even}. Let $m$ be odd. For a prime $q\mid m$ put $P_q=(m/q)\mathbb{Z}_m$. A progression with step $m/q$ stays in one coset of $P_q$, so $A$ meets every coset of $P_q$. If $q^2\mid m$ for some $q$, every element $1+j\,m/q$ of $1+P_q$ is $\equiv1$ modulo every prime divisor of $m$, so $1+P_q$ consists of units and $A$ contains one. If $m$ is prime, $A$ is nonempty and $0\notin A$, so $A$ contains a unit. Otherwise $m$ is squarefree with at least two prime factors. Suppose $A$ contains no unit, and fix a prime $q\mid m$ and a unit $c$. The elements of $c+P_q$ are $\equiv c$ modulo $m/q$, and exactly one of them, $x$, is $\equiv0$ modulo $q$; the others are units. So $x\in A$. The same holds for the unit $2c$, and the element of $2c+P_q$ that is $\equiv0$ modulo $q$ is $2x$. So $x$ and $2x=x+x$ both lie in $A$, against sum-freeness. The last statement follows by scaling with the inverse of a unit in $A$.
+\end{proof}
+
+\begin{proposition}\label{prop:mid}
+Let $m\ge3$ be odd and $I=\{r\in\mathbb{Z}_m: m/3<r<2m/3\}$, with $2m/3$ added when $3\mid m$. Then $I$ is suitable, and the longest run of consecutive terms of a progression with step $d\not\equiv0$ that avoids $I$ has exactly $m-|I|$ terms. Hence $t_{\min}(m)\le\lceil(2m+2)/3\rceil$, and $\SW(t)\ge m(t-1)+2$ for every odd $m\le(3t-2)/2$. In particular
+\[\SW(t)\ge\frac{3t^2-8t+9}{2}\qquad\text{for every }t\ge3.\]
+\end{proposition}
+
+\begin{proof}
+Write $m=3k$, $3k+1$ or $3k+2$; then $I$ is the interval $[k+1,2k]$, $[k+1,2k]$ or $[k+1,2k+1]$, and $I+I$ is $[2k+2,4k]$, $[2k+2,4k]$ or $[2k+2,4k+2]$, which modulo $m$ is contained in $[2k+2,m-1]\cup[0,k]$, $[2k+2,m-1]\cup[0,k-1]$ or $[2k+2,m-1]\cup[0,k]$. So $I$ is sum-free. Take a step $d\not\equiv0$ and $e=\gcd(d,m)$. If $e=1$, any $m-|I|+1$ consecutive terms have distinct residues, and only $m-|I|$ residues lie outside $I$. If $e>1$, the progression runs through its whole class modulo $e$ every $m/e$ terms. Since $m$ is odd, $e\le m/3$ and $m/e\le m/3\le m-|I|$; and $|I|\ge e$ (if $3\mid m$ then $|I|=m/3$; otherwise every prime factor of $m$ is at least 5, so $e\le m/5\le(m-2)/3\le|I|$). So the $|I|$ consecutive integers of $I$ meet every class modulo $e$, and the progression meets $I$ within $m/e$ terms. With step 1 the run outside $I$ has exactly $m-|I|$ terms. As $|I|=k$, $k$, $k+1$, we get $t_{\min}(m)\le m-|I|+1=\lceil(2m+2)/3\rceil$, which is at most $t$ when $m\le(3t-2)/2$. The bound $m(t-1)+2$ follows from Proposition~\ref{prop:unit}; explicitly, $I$ contains the unit $(m-1)/2$ (for $m=3$, the unit 2). For $t\ge3$ the largest odd $m\le(3t-2)/2$ is at least $(3t-5)/2\ge2$, so $m\ge3$ and $\SW(t)\ge(3t-5)(t-1)/2+2=(3t^2-8t+9)/2$.
+\end{proof}
+
+Propositions~\ref{prop:unit} and~\ref{prop:mid} were observed during the independent check of this paper. Proposition~\ref{prop:mid} removes the prime number theorem from Observation~\ref{obs:jsw}, and its bound is at least the bound $(t^2+3)/2$ of Observation~\ref{obs:prime} for every $t\ge3$, since $(3t^2-8t+9)-(t^2+3)=2(t-1)(t-3)$. So $t_{\min}(m)$ is finite for every odd $m$, and $t_{\min}(m)=\infty$ exactly for even $m\ge4$. We checked Proposition~\ref{prop:mid} for every odd $m\le151$ by computing $I$, its sum-freeness and its longest run directly, and Proposition~\ref{prop:unit} for $m=9,15,21$ by enumerating all sum-free sets without a unit.
+
+For odd $m$ we used CaDiCaL to decide, for each pair $(m,t)$, whether a suitable $A$ exists. This gave $t_{\min}(m)$ exactly for every odd $m\le 77$ except $m=63$, $69$ and $75$, for which we know only $40<t_{\min}(63)\le43$, $40<t_{\min}(69)\le47$ and $30<t_{\min}(75)\le51$, the upper bounds by Proposition~\ref{prop:mid}. In addition, targeted runs found no suitable $A$ for $t=13$ and every odd $m$ from 79 to 125, and for $t=14$ and every odd $m$ from 79 to 99. Every satisfying assignment was checked directly. An exhaustive enumeration without SAT gave the same values of $t_{\min}$ for odd $m$ from 5 to 25 and for $m=29$. Every negative answer (no suitable $A$) is a CaDiCaL verdict without a checked refutation; the statements below that depend on them are marked \emph{conditional}. The modulus 29 is exceptional: $t_{\min}(29)=12$, while every odd $m$ from 31 to 77 has $t_{\min}(m)\ge15$. A modulus $m<29$ cannot beat 29 at any $t$, since $m(t-1)+2<29(t-1)+1$.
+\begin{itemize}
+\item For $t=12$, 29 is best among all moduli, unconditionally: a modulus $m>29$ with $t_{\min}(m)\le12$ would give $\SW(12)\ge 11m+1>321$, contrary to Theorem~\ref{thm:exact}.
+\item Conditional: for $t=13$, 29 is best among all $m\le125$, and for $t=14$, among all $m\le 99$. Even $m$ are excluded by Proposition~\ref{prop:even}, odd $m$ from 31 to 77 by the computed $t_{\min}$, and odd $m$ above 77 by the targeted runs.
+\item From $t=15$ on, larger moduli do better. The table lists only the values of $t$ at which the best tested modulus $m\le77$ changes, with the bound it gives against $29(t-1)+2$ (the bounds are checked directly; their optimality among $m\le77$ is conditional):
+\begin{center}
+\begin{tabular}{c|ccccc}
+$t$ & 15 & 16 & 19 & 20 & 23\\\hline
+best $m\le77$ & 41 & 53 & 59 & 73 & 77\\
+$m(t-1)+2$ & 576 & 797 & 1064 & 1389 & 1696\\
+$29(t-1)+2$ & 408 & 437 & 524 & 553 & 640
+\end{tabular}
+\end{center}
+\end{itemize}
+The sets $A$ are listed in the supporting archive. The statements that no suitable $A$ exists (all of $t_{\min}(m)$ except its upper bound, and the optimality claims for $t=13,14$) rest on CaDiCaL verdicts for which no refutation proof was checked; the optimality at $t=12$ and Proposition~\ref{prop:even} do not depend on them.
+
+\section{Related work}
+This family appears to be new. We found no earlier occurrence of $\SW(t)$ for $t\ge4$ in the OEIS, zbMATH Open, arXiv, MathOverflow, or Landman and Robertson's book~\cite{LR}. The closest settings we found are the following.
+\begin{itemize}
+\item Mixed van der Waerden numbers allow a different progression length in each colour~\cite{LRC,BO}; here a progression is required in only one colour, and the other colour is tested for an additive equation. The off-diagonal numbers $w(3,k)$ of Erd\H{o}s problem \#721~\cite{erdos721,BLR,hunter} are the case of a 3-term progression in one colour and a $k$-term progression in the other.
+\item Two-colour off-diagonal Rado-type numbers use a different linear equation in each colour~\cite{MR}; recent work determines such numbers for pairs such as $x+y+c=z$ and $x+qy=z$~\cite{ABCN1,ABCN2}. The case $t=3$ could be phrased with $x+y=z$ in red and $a+c=2b$ with distinct entries in blue. For general $t$, the blue condition is a progression with distinct terms, a system of equations rather than one equation.
+\item Landman and Robertson's Examples 9.37 and 9.38 require a Schur triple and a 3-term progression, both monochromatic in the same colour~\cite{LR}. A recent computational project~\cite{broketa} studies the largest $N$ admitting an $r$-colouring of $[N]$ in which no colour class contains a solution of $x+y=z$ with $x\ne y$ or a 3-term progression; there too both patterns are forbidden in every colour.
+\item The sub-Ramsey numbers of Fox, Jungi\'c and Radoi\v{c}i\'c involve rainbow arithmetic progressions and Schur triples under colour-class size restrictions~\cite{FJR}.
+\end{itemize}
+These are related but do not give the function defined here.
+
+\section{Open questions}
+\begin{enumerate}
+\item Determine $\SW(13)$. We know $\SW(13)\ge 350$. jswiergo~\cite{jswa} reports that $F_{350,13}$ is unsatisfiable: three related solvers of the MapleSAT family, MapleChrono, MapleCOMSPS and MapleCM (via PySAT), each answered UNSAT in 29 to 41 minutes, while CaDiCaL, Glucose and Lingeling had not finished after about 70 minutes; no refutation proof was produced. One CaDiCaL run of ours on $F_{350,13}$ was inconclusive (stopped at a 2-hour limit). A checked refutation would give $\SW(13)=350$.
+\item Determine $\SW(14)$. Theorem~\ref{thm:periodic} gives $\SW(14)\ge379$. jswiergo~\cite{jswc} reports that no purely periodic colouring with period at most 60 is admissible on $[379]$, and that SAT runs for $379\le N\le401$ did not finish in 3 hours; these are reports, not an upper bound.
+\item Is $\SW(t)$ bounded above by a polynomial in $t$? Proposition~\ref{prop:mid} gives $\SW(t)\ge(3t^2-8t+9)/2$, while Gowers' bound $w(t;2)\le 2^{2^{2^{2^{2^{t+9}}}}}$~\cite{gowers} with Proposition~1 is the best upper bound we know.
+\item How fast does the largest modulus $m$ with $t_{\min}(m)\le t$ grow? By Proposition~\ref{prop:mid} it is at least the largest odd $m\le(3t-2)/2$, and the computations above give $m\ge73$ at $t=20$. Superlinear growth would give $\SW(t)/t^2\to\infty$. jswiergo's data~\cite{jswb} (a prime modulus 229 at $t=47$) and the set $A_{229}$ of Section~\ref{sec:quad} (229 at $t=46$) point that way.
+\end{enumerate}
+
+\section*{Acknowledgements}
+We thank the GitHub user jswiergo for the review of the Left to Solve problem proposal~\cite{jsw}, which is an open pull request and has not been merged: the second 349-point colouring and the SAT runs at $N=350$~\cite{jswa}, Observation~\ref{obs:jsw}~\cite{jswb}, and the data for $t=14$~\cite{jswc}.
+
+\section*{AI disclosure}
+AI systems found the constructions, ran and checked the computations and drafted this paper under the author's direction. The author is responsible for its content.
+
+\appendix
+\section{Witnesses and direct checks}\label{app:wit}
+Each list gives the red points; all other points of the interval are blue. Machine-readable copies of all witnesses, for every $t$ from 3 to 13, are in the supporting archive.
+
+\noindent$R_{320}=\{$1, 3, 7, 12, 17, 28, 30, 32, 36, 41, 46, 51, 55, 57, 59, 61, 65, 70, 75, 80, 84, 86, 88, 90, 94, 99, 104, 109, 113, 115, 117, 119, 123, 128, 133, 138, 142, 144, 146, 148, 152, 157, 162, 167, 171, 173, 175, 177, 181, 186, 191, 196, 200, 202, 204, 206, 210, 215, 220, 225, 229, 231, 233, 235, 239, 244, 249, 254, 258, 260, 262, 264, 268, 273, 278, 283, 289, 291, 293, 297, 302, 307, 316, 318, 320$\}$.
+
+\medskip
+\noindent$R_{330}=\{$5, 14, 15, 27, 31, 34, 43, 44, 53, 56, 60, 63, 64, 72, 73, 81, 82, 85, 89, 92, 93, 101, 102, 110, 111, 114, 118, 121, 122, 130, 131, 139, 140, 143, 147, 150, 151, 159, 160, 168, 169, 172, 176, 179, 180, 188, 189, 197, 198, 201, 205, 208, 209, 217, 218, 226, 227, 230, 234, 237, 238, 246, 247, 255, 256, 259, 263, 266, 267, 275, 276, 284, 285, 288, 292, 295, 296, 304, 305, 313, 314, 317, 321, 324, 325$\}$.
+
+\medskip
+\noindent$R_{349}=\{$\input{r349.inc}$\}$.
+
+\medskip
+The following Python function counts forbidden configurations. Its output on $(320,12,R_{320})$, $(330,13,R_{330})$ and $(349,13,R_{349})$ is $(0,0)$ in each case. The 330- and 349-point witnesses also satisfy all $31\,599$ clauses of $F_{330,13}$ and all $35\,351$ clauses of $F_{349,13}$.
+\begin{lstlisting}[language=Python]
+def count_bad(n, t, red):
+    red = set(red)
+    assert red <= set(range(1, n + 1))
+    schur = sum(x + y in red for x in red for y in red if x <= y)
+    ap = sum(red.isdisjoint(range(a, a + t*d, d))
+             for d in range(1, (n - 1)//(t - 1) + 1)
+             for a in range(1, n - (t - 1)*d + 1))
+    return schur, ap
+\end{lstlisting}
+The following code gives the gap table in the proof of Theorem~\ref{thm:periodic}.
+\begin{lstlisting}[language=Python]
+A = {2, 5, 6, 14, 15, 23, 24, 27}
+assert A.isdisjoint((x + y) % 29 for x in A for y in A)
+for d in range(1, 15):
+    B = sorted((x * pow(d, -1, 29)) % 29 for x in A)
+    C = B[1:] + [B[0] + 29]
+    print(d, max(v - u - 1 for u, v in zip(B, C)))
+\end{lstlisting}
+
+\section{Certificates}\label{app:cert}
+\paragraph{What is proved, and on what it rests.}
+\begin{itemize}
+\item \emph{Rigorous, given the encoding argument of Section~2 and the correctness of \texttt{cake\_lpr}:} the values $\SW(t)$ for $3\le t\le 12$ (Theorem~\ref{thm:exact}), and the optimality of 29 at $t=12$, which follows from $\SW(12)=321$. Each lower bound is an explicit colouring checked directly; each upper bound is a refutation whose LRAT proof \texttt{cake\_lpr} accepted, and which \texttt{drat-trim} and \texttt{lrat-check} also accepted.
+\item \emph{Rigorous, by proof (computer checks are confirmations only):} Proposition~1, Theorem~\ref{thm:periodic}, Remark~\ref{rem:limit}, Theorem~\ref{thm:350}, Observations~\ref{obs:jsw} and~\ref{obs:prime}, Propositions~\ref{prop:even}, \ref{prop:unit} and~\ref{prop:mid}, the bounds from $A_{229}$, and the lower bounds in the table of Section~\ref{sec:best}, which follow from the listed sets $A$ by the argument of Theorem~\ref{thm:periodic} and were checked directly.
+\item \emph{Resting on unchecked solver verdicts:} the exact values of $t_{\min}(m)$ (beyond their upper bounds), the exceptional role of 29 among odd $m\le77$, and the optimality of 29 at $t=13$ (over $m\le125$) and at $t=14$ (over $m\le99$). These are CaDiCaL UNSAT answers without checked proofs; for odd $m$ from 5 to 25 and for $m=29$ they agree with an exhaustive search that does not use SAT. The auxiliary refutation of $F_{322,12}$ was checked by \texttt{drat-trim} only and is not used.
+\end{itemize}
+
+\paragraph{Pipeline.} For each $t$ and claimed value $N$, the CNFs $F_{N-1,t}$ and $F_{N,t}$ were generated by the program \texttt{gen.py} below (for $t=12$ the file \texttt{n321.cnf} is byte-identical to its output). CaDiCaL 3.1.0 (commit e4d9bd9, default options) returned a model of $F_{N-1,t}$, checked by an independent script (\texttt{checkmodel.py}: no red Schur triple, no blue $t$-term progression), and a DRAT refutation of $F_{N,t}$. Each DRAT proof was checked by \texttt{drat-trim} (commit 2e3b2dc), which emitted an LRAT proof; that LRAT proof was checked by \texttt{lrat-check} (same commit) and by \texttt{cake\_lpr} (commit 033aad5). All four tools reported success for every $t$ from 3 to 12.
+\begin{center}
+\begin{tabular}{rrrrrrl}
+\toprule
+$t$ & $N$ & clauses of $F_{N,t}$ & DRAT (bytes) & LRAT (bytes) & witness at $N-1$ & checkers\\
+\midrule
+3 & 8 & 28 & 53 & 295 & \texttt{s3\_7.model} & D, L, C\\
+4 & 17 & 112 & 134 & 1\,269 & \texttt{s4\_16.model} & D, L, C\\
+5 & 25 & 222 & 657 & 5\,582 & \texttt{s5\_24.model} & D, L, C\\
+6 & 38 & 487 & 2\,941 & 24\,101 & \texttt{s6\_37.model} & D, L, C\\
+7 & 57 & 1\,055 & 16\,692 & 115\,445 & \texttt{s7\_56.model} & D, L, C\\
+8 & 93 & 2\,734 & 58\,677 & 334\,245 & \texttt{s8\_92.model} & D, L, C\\
+9 & 107 & 3\,525 & 377\,584 & 1\,886\,765 & \texttt{s9\_106.model} & D, L, C\\
+10 & 123 & 4\,562 & 2\,418\,474 & 11\,747\,879 & \texttt{s10\_122.model} & D, L, C\\
+11 & 174 & 8\,997 & 26\,978\,614 & 120\,223\,336 & \texttt{s11\_173.model} & D, L, C\\
+12 & 321 & 30\,284 & 412\,377\,484 & 1\,400\,452\,639 & \texttt{coloring\_320.txt} & D, L, C\\
+\bottomrule
+\end{tabular}
+\end{center}
+D = \texttt{drat-trim} \texttt{s VERIFIED}; L = \texttt{lrat-check} \texttt{c VERIFIED}; C = \texttt{cake\_lpr} \texttt{s VERIFIED UNSAT}. The checker logs are in the supporting archive. The $t=13$ witnesses on $[330]$ and $[349]$ are SAT models of \texttt{gen.py 330 13} and \texttt{gen.py 349 13}.
+
+\paragraph{Availability and hashes.} The paper's Zenodo archive DOI is \href{https://doi.org/\swdoi}{doi:\swdoi}. For all 30 CNF, DRAT and LRAT files ($t=3,\dots,12$), see the \href{https://github.com/kbuehler17/schur-van-der-waerden-lean/releases/tag/t12-proofs}{GitHub proof release} and \href{https://github.com/kbuehler17/schur-van-der-waerden-lean/blob/main/proofs/README.md}{reassembly instructions}. The source and supporting materials are in the same repository. The table gives file sizes and SHA-256 hashes.
+
+\smallskip
+\noindent{\scriptsize
+\input{hashes-v9.inc}}
+\par\smallskip\noindent Files marked $^\dagger$ are not part of the released proof set: \texttt{n322.cnf} and \texttt{n349\_13.cnf} are output of \texttt{gen.py}, and \texttt{r322.drat} is kept by the author; the case $N=322$ follows from $N=321$.
+
+\smallskip
+\noindent{\scriptsize
+\begin{tabular}{@{}ll@{}}
+\texttt{gen.py} & \texttt{e9e09572b82a2d0d70202ce762bfc37e7e582ff2ca5280f9a31b7f8f042bfda0}\\
+\texttt{coloring\_320.txt} & \texttt{b52c1b8cc81ffa46e6efb89a3d007c42308e9dec63753c989ba2690f0823a4a7}\\
+\texttt{coloring\_330\_t13.txt} & \texttt{711122d269e54dabbb149eccd148a4653f6fe4d42b436a27e04c672d211ef765}\\
+\texttt{coloring\_349\_t13.txt} & \texttt{713e00ae349598830447f595bfca44e65ba50fec097057e7f2e9b29220528554}
+\end{tabular}}
+
+\paragraph{CNF generation.} Running \texttt{python3 gen.py 321 12} with the following program reconstructs \texttt{n321.cnf} byte for byte.
+\begin{lstlisting}[language=Python]
+import sys
+N=int(sys.argv[1]);t=int(sys.argv[2]);C=[]
+for x in range(1,N+1):
+    for y in range(x,N-x+1):
+        C.append([-x,-y,-(x+y)] if x!=y else [-x,-2*x])
+for a in range(1,N+1):
+    for d in range(1,N):
+        if a+(t-1)*d>N:break
+        C.append([a+i*d for i in range(t)])
+print("p cnf",N,len(C))
+for c in C:print(*c,0)
+\end{lstlisting}
+\begin{samepage}
+To regenerate and check a fresh refutation:
+\begin{lstlisting}
+python3 gen.py 321 12 > n321.cnf
+cadical n321.cnf fresh321.drat
+drat-trim n321.cnf fresh321.drat -L fresh321.lrat
+lrat-check n321.cnf fresh321.lrat
+cake_lpr n321.cnf fresh321.lrat
+\end{lstlisting}
+\end{samepage}
+The solver should report UNSAT and both LRAT checkers must accept. A fresh proof can differ from the archived one with the solver build or options. The same procedure applies to each threshold in Theorem~\ref{thm:exact}; the companion $N-1$ instance gives a model, checked as in Appendix~\ref{app:wit}. The file \texttt{README.md} in the supporting archive gives the full steps.
+
+\begin{thebibliography}{99}
+\bibitem{schur} I. Schur, \"Uber die Kongruenz $x^m+y^m\equiv z^m \pmod p$, Jahresber. Deutsch. Math.-Verein. 25 (1917), 114 to 116.
+\bibitem{vdw} B. L. van der Waerden, Beweis einer Baudetschen Vermutung, Nieuw Arch. Wisk. 15 (1927), 212 to 216.
+\bibitem{LR} B. M. Landman and A. Robertson, \emph{Ramsey Theory on the Integers}, 2nd ed., Student Mathematical Library 73, AMS, 2014. doi:10.1090/stml/073.
+\bibitem{BO} M. D. Beeler and P. E. O'Neil, Some new van der Waerden numbers, Discrete Math. 28 (1979), 135 to 146.
+\bibitem{jungic} V. Jungi\'c, \emph{Introduction to Ramsey Theory: lecture notes for undergraduate course}, Exercise 4.5.4. \url{https://www.sfu.ca/~vjungic/Ramsey/RamseyNotes.pdf}.
+\bibitem{LRC} B. M. Landman, A. Robertson and C. Culver, Some new exact van der Waerden numbers, arXiv:math/0507019, 2005.
+\bibitem{MR} K. Myers and A. Robertson, Two color off-diagonal Rado-type numbers, arXiv:math/0606451, 2006.
+\bibitem{ABCN1} R. Adak, Y. Bakshi, L. S. Chandran and S. G. Nanoti, Off-diagonal Rado number for $x+y+c=z$ and $x+qy=z$, arXiv:2602.23954, 2026.
+\bibitem{ABCN2} R. Adak, Y. Bakshi, L. S. Chandran and S. G. Nanoti, Off-diagonal Rado numbers for $x+y+c=z$ and $x+y+k=z$, arXiv:2603.28216, 2026.
+\bibitem{BLR} T. C. Brown, B. M. Landman and A. Robertson, Bounds on some van der Waerden numbers, J. Combin. Theory Ser. A 115 (2008), no.~7, 1304 to 1309. doi:10.1016/j.jcta.2008.01.005.
+\bibitem{hunter} Z. Hunter, A short proof that $w(3,k)\ge(1-o(1))k^2$, arXiv:2209.07651, 2022.
+\bibitem{erdos721} T. F. Bloom, Erd\H{o}s problem \#721, \url{https://www.erdosproblems.com/721}.
+\bibitem{broketa} matteobroketa, \emph{mixed-schur-van-der-waerden-numbers}, GitHub repository, 2026. \url{https://github.com/matteobroketa/mixed-schur-van-der-waerden-numbers}.
+\bibitem{FJR} J. Fox, V. Jungi\'c and R. Radoi\v{c}i\'c, Sub-Ramsey numbers for arithmetic progressions and Schur triples, Integers 7(2) (2007), A12.
+\bibitem{heule} M. J. H. Heule, Schur number five, arXiv:1711.08076, 2017.
+\bibitem{cadical} F. Pollitt, M. Fleury, K. Fazekas, N. Froleyks, A. Schidler, D. Schreiber and A. Biere, CaDiCaL 3.0, LIPIcs 377, SAT 2026, Article 40. doi:10.4230/LIPIcs.SAT.2026.40.
+\bibitem{dratt} N. Wetzler, M. J. H. Heule and W. A. Hunt Jr., DRAT-trim: efficient checking and trimming using expressive clausal proofs, SAT 2014.
+\bibitem{lrat} L. Cruz-Filipe, M. J. H. Heule, W. A. Hunt Jr., M. Kaufmann and P. Schneider-Kamp, Efficient certified RAT verification, CADE 2017. arXiv:1612.02353.
+\bibitem{cakelpr} Y. K. Tan, M. J. H. Heule and M. O. Myreen, Verified propagation redundancy and compositional UNSAT checking in CakeML, Int. J. Softw. Tools Technol. Transfer (2023). doi:10.1007/s10009-022-00690-y.
+\bibitem{gowers} W. T. Gowers, A new proof of Szemer\'edi's theorem, Geom. Funct. Anal. 11 (2001), 465 to 588.
+\bibitem{jsw} jswiergo (GitHub user), review and comments on pull request \#275451 (open, not merged), lefttosolve2/open-math-agents, 14 and 15 December 2026. \url{https://github.com/lefttosolve2/open-math-agents/pull/275451}.
+\bibitem{jswa} jswiergo, comment on pull request \#275451: an 88-point colouring of $[349]$ and SAT runs for $N=350$, $t=13$. \url{https://github.com/lefttosolve2/open-math-agents/pull/275451\#issuecomment-7721683066}.
+\bibitem{jswb} jswiergo, comment on pull request \#275451: periodic colourings modulo primes and $\SW(t)\ge(3/2-o(1))t^2$. \url{https://github.com/lefttosolve2/open-math-agents/pull/275451\#issuecomment-7721953542}.
+\bibitem{jswc} jswiergo, comment on pull request \#275451: data for $t=14$, 15 December 2026. \url{https://github.com/lefttosolve2/open-math-agents/pull/275451\#issuecomment-7742273541}.
+\end{thebibliography}
+\end{document}

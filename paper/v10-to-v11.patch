@@ -1,0 +1,42 @@
+--- a/paper/schur-van-der-waerden-numbers-v10.tex
++++ b/paper/schur-van-der-waerden-numbers-v11.tex
+@@ -15,7 +15,7 @@
+ 
+ \title{Schur-van der Waerden numbers:\\ certified values through length 12}
+ \author{Kevin Buehler, supported by AI}
+-\date{20 December 2026 (version 10)}
++\date{20 December 2026 (version 11)}
+ 
+ \begin{document}
+ \maketitle
+@@ -300,12 +300,12 @@
+ \end{center}
+ D = \texttt{drat-trim} \texttt{s VERIFIED}; L = \texttt{lrat-check} \texttt{c VERIFIED}; C = \texttt{cake\_lpr} \texttt{s VERIFIED UNSAT}. The checker logs are in the supporting archive. The $t=13$ witnesses on $[330]$ and $[349]$ are SAT models of \texttt{gen.py 330 13} and \texttt{gen.py 349 13}.
+ 
+-\paragraph{Deposit and hashes.} The paper, its \LaTeX{} source, the supporting archive (witnesses, encoder, direct checkers, checker logs, modulus search, replay instructions), the CNF formulas with their DRAT and LRAT proofs for $t=3,\dots,11$, and the files \texttt{n321.cnf}, \texttt{pilot321.drat} and \texttt{pilot321.lrat} for $t=12$ are deposited at Zenodo, \href{https://doi.org/\swdoi}{doi:\swdoi}. The sizes and SHA-256 values of the formulas and proofs are below; the file \texttt{SHA256SUMS-ALL} in the supporting archive covers every file in that archive, including the witnesses. A hash identifies a file but does not replace the proof.
++\paragraph{Availability and hashes.} The paper's Zenodo archive DOI is \href{https://doi.org/\swdoi}{doi:\swdoi}. For all 30 CNF, DRAT and LRAT files ($t=3,\dots,12$), see the \href{https://github.com/kbuehler17/schur-van-der-waerden-lean/releases/tag/t12-proofs}{GitHub proof release} and \href{https://github.com/kbuehler17/schur-van-der-waerden-lean/blob/main/proofs/README.md}{reassembly instructions}. The source and supporting materials are in the same repository. The table gives file sizes and SHA-256 hashes.
+ 
+ \smallskip
+ \noindent{\scriptsize
+ \input{hashes-v9.inc}}
+-\par\smallskip\noindent Files marked $^\dagger$ are not in the deposit: \texttt{n322.cnf} and \texttt{n349\_13.cnf} are output of \texttt{gen.py}, and \texttt{r322.drat} is kept by the author; the case $N=322$ follows from $N=321$.
++\par\smallskip\noindent Files marked $^\dagger$ are not part of the released proof set: \texttt{n322.cnf} and \texttt{n349\_13.cnf} are output of \texttt{gen.py}, and \texttt{r322.drat} is kept by the author; the case $N=322$ follows from $N=321$.
+ 
+ \smallskip
+ \noindent{\scriptsize
+@@ -330,6 +330,7 @@
+ print("p cnf",N,len(C))
+ for c in C:print(*c,0)
+ \end{lstlisting}
++\begin{samepage}
+ To regenerate and check a fresh refutation:
+ \begin{lstlisting}
+ python3 gen.py 321 12 > n321.cnf
+@@ -338,6 +339,7 @@
+ lrat-check n321.cnf fresh321.lrat
+ cake_lpr n321.cnf fresh321.lrat
+ \end{lstlisting}
++\end{samepage}
+ The solver should report UNSAT and both LRAT checkers must accept. A fresh proof can differ from the archived one with the solver build or options. The same procedure applies to each threshold in Theorem~\ref{thm:exact}; the companion $N-1$ instance gives a model, checked as in Appendix~\ref{app:wit}. The file \texttt{README.md} in the supporting archive gives the full steps.
+ 
+ \begin{thebibliography}{99}
