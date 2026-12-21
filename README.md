@@ -4,7 +4,7 @@ Let `SW(t)` be the least `N` such that every red-blue colouring of `1..N` contai
 
 ## The case t = 13
 
-GitHub user [jswiergo](https://github.com/lefttosolve2/open-math-agents/pull/275451#issuecomment-7721683066) posted an independently checked colouring of `1..349`, giving `SW(13) >= 350`. The same report describes SAT solvers returning UNSAT at `N = 350`, but no independently checkable refutation was posted. `SW(13) = 350` is not certified.
+GitHub user [Jacek Świergocki (jswiergo)](https://github.com/jswiergo) ([original report](https://github.com/lefttosolve2/open-math-agents/pull/275451#issuecomment-7721683066)) posted an independently checked colouring of `1..349`, giving `SW(13) >= 350`. The same report describes SAT solvers returning UNSAT at `N = 350`, but no independently checkable refutation was posted. `SW(13) = 350` is not certified.
 
 ## Paper and evidence
 
